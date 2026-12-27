@@ -93,7 +93,7 @@
   /* Modal */
   .scrim{position:fixed;inset:0;background:rgba(23,22,31,.36);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
   .scrim.open{display:flex}
-  .modal{background:var(--card);border-radius:18px;width:100%;max-width:430px;box-shadow:0 24px 60px rgba(23,22,31,.3);overflow:hidden;animation:pop .16s ease-out}
+  .modal{background:var(--card);border-radius:18px;width:100%;max-width:430px;max-height:calc(100dvh - 40px);box-shadow:0 24px 60px rgba(23,22,31,.3);overflow:hidden auto;animation:pop .16s ease-out}
   @keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
   .modal-head{padding:20px 22px 0}
   .modal-head h2{font-size:16px;font-weight:650;letter-spacing:-.2px}
@@ -255,6 +255,8 @@
     .move-date{display:block}
     .pr-close .touch{display:inline}
     .pr-close .kbd{display:none}
+    #calPage .hint{display:none}   /* "drag a lesson" doesn't apply to touch */
+    .field input,.field select{font-size:16px;min-width:0}   /* under 16px, iOS zooms in on focus */
   }
 
   /* Tablet: calendar title on its own line so every control fits beside the sidebar */
@@ -282,7 +284,6 @@
 
     .topbar{padding:18px 16px 14px}
     .topbar .title-wrap h1{font-size:24px;line-height:1.1}
-    #calPage .hint{display:none}
     #calPage .topbar{gap:12px 8px}
     #calPage .title-wrap{flex:1 1 0;min-width:0}
     #calPage .nav-btns{margin:0}
@@ -329,8 +330,7 @@
     .nr-go{grid-column:2;grid-row:1 / span 2}
 
     .scrim{padding:16px}
-    .modal{max-height:calc(100dvh - 32px);overflow-y:auto}
-    .field input,.field select{font-size:16px;min-width:0}   /* under 16px, iOS zooms in on focus */
+    .modal{max-height:calc(100dvh - 32px)}
     .time-row .field{min-width:0}
 
     .ed-bar{padding:10px 12px;gap:8px}
