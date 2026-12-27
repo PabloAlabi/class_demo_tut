@@ -1243,6 +1243,7 @@ function boot(){
   store.load();render();
   $('navCal').onclick=()=>setPage('calendar');
   $('navSubj').onclick=()=>setPage('subjects');
+  $('subjBack').onclick=renderSubjectsGallery;
   $('prevBtn').onclick=()=>step(-1);$('nextBtn').onclick=()=>step(1);
   $('todayBtn').onclick=()=>{state.cursor=new Date();state.day=new Date();render();};
   $('viewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
