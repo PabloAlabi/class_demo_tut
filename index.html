@@ -274,9 +274,11 @@
     .app{flex-direction:column-reverse;height:100dvh}
     .main{min-height:0}
     .sidebar{width:100%;border-right:none;border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}
-    .brand,.side-foot,.nav-item.soon{display:none}
-    .nav{flex-direction:row;gap:8px;margin:0}
-    .nav-item{flex:1;justify-content:center;min-height:44px}
+    .brand,.side-foot{display:none}
+    .nav{flex-direction:row;gap:4px;margin:0}
+    .nav-item{position:relative;flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:4px;min-height:52px;padding:7px 2px 6px;font-size:11px;line-height:1.2}
+    .nav-item svg{width:20px;height:20px}
+    .nav-item .tag{position:absolute;top:4px;left:calc(50% + 11px);margin:0;font-size:7.5px;line-height:1;letter-spacing:0;padding:2px 3px}
 
     .topbar{padding:18px 16px 14px}
     .topbar .title-wrap h1{font-size:24px;line-height:1.1}
@@ -354,8 +356,8 @@
     <nav class="nav">
       <button class="nav-item active" id="navCal" data-page="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
       <button class="nav-item" id="navSubj" data-page="subjects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Subjects</button>
-      <button class="nav-item soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Students <span class="tag">Soon</span></button>
-      <button class="nav-item soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Gradebook <span class="tag">Soon</span></button>
+      <button class="nav-item soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Students <span class="tag">Soon</span></button>
+      <button class="nav-item soon" aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Gradebook <span class="tag">Soon</span></button>
     </nav>
     <div class="side-foot"></div>
   </aside>
