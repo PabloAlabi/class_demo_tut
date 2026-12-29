@@ -104,6 +104,7 @@
   .field label{display:block;font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-bottom:7px;letter-spacing:.2px}
   .field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--ink);background:var(--paper);font-family:inherit;transition:.12s}
   .field input:focus,.field select:focus{outline:none;border-color:var(--ink);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+  .time-err{font-size:12.5px;color:var(--danger);margin-top:8px}
   .time-row{display:flex;gap:10px}.time-row .field{flex:1;margin-bottom:0}
   .swatches{display:flex;gap:8px;flex-wrap:wrap}
   .swatch{width:30px;height:30px;border-radius:9px;cursor:pointer;border:2px solid transparent;transition:transform .1s}
@@ -265,13 +266,42 @@
     #calPage .title-wrap{flex:1 1 100%}
     #calPage .topbar .spacer{display:none}
     #calPage .nav-btns{margin-right:auto}
+    /* narrow columns: let lesson titles use a second line */
+    .tile{padding:10px 7px}
+    .chip{padding:6px 7px}
+    .chip .c-title{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+    .chip .c-flag{top:auto;bottom:8px}
   }
   @media (max-width:900px){
     #exportBtn{width:36px;height:36px;padding:0;justify-content:center}
     #exportBtn span{display:none}
   }
 
-  /* Phone: bottom tab bar, compact month with the chosen day's lessons underneath */
+  /* Phones, sideways phones and upright tablets: columns are too narrow for lesson titles, so
+     show a compact calendar with the chosen day's lessons underneath. Keep in step with `compact` below */
+  @media (max-width:700px),(max-width:960px) and (hover:none){
+    .weekdays{gap:4px;margin-bottom:6px;padding:0}
+    .weekdays div{font-size:10px;letter-spacing:.2px;text-align:center;padding:0}
+    .grid,.grid.week{gap:4px;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:48px;min-height:0}
+    .tile{padding:9px 0 0;border-radius:12px;gap:6px;align-items:center}
+    .tile .lessons,.tile .day-add,.tile .day-dot{display:none}
+    .dots{display:flex;gap:3px;height:6px}
+    .dots i{width:6px;height:6px;border-radius:50%}
+    .tile.sel,.tile.sel:hover{background:var(--ink);border-color:var(--ink)}
+    .tile.sel .day-num{color:#fff}
+
+    .day-list{display:block;margin-top:22px}
+    .dl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .dl-head h2{font-size:15px;font-weight:650;letter-spacing:-.2px}
+    .dl-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+    .dl-row .sp-tile{flex-shrink:0;pointer-events:none}
+    .dl-main{flex:1;min-width:0}
+    .dl-title{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .dl-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+    .dl-empty{width:100%;font-family:inherit;font-size:13.5px;color:var(--muted);background:none;border:1.5px dashed var(--faint);border-radius:15px;padding:20px;cursor:pointer}
+  }
+
+  /* Phone: bottom tab bar */
   @media (max-width:700px){
     .app{flex-direction:column-reverse;height:100dvh}
     .main{min-height:0}
@@ -300,26 +330,6 @@
     /* inside a subject, the drawing's header already carries the name */
     #subjPage .topbar:has(#subjBack:not([style*="none"])) .title-wrap{display:none}
     .cal-wrap{padding:2px 16px 24px}
-
-    .weekdays{gap:4px;margin-bottom:6px;padding:0}
-    .weekdays div{font-size:10px;letter-spacing:.2px;text-align:center;padding:0}
-    .grid,.grid.week{gap:4px;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:48px;min-height:0}
-    .tile{padding:9px 0 0;border-radius:12px;gap:6px;align-items:center}
-    .tile .lessons,.tile .day-add,.tile .day-dot{display:none}
-    .dots{display:flex;gap:3px;height:6px}
-    .dots i{width:6px;height:6px;border-radius:50%}
-    .tile.sel,.tile.sel:hover{background:var(--ink);border-color:var(--ink)}
-    .tile.sel .day-num{color:#fff}
-
-    .day-list{display:block;margin-top:22px}
-    .dl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-    .dl-head h2{font-size:15px;font-weight:650;letter-spacing:-.2px}
-    .dl-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
-    .dl-row .sp-tile{flex-shrink:0;pointer-events:none}
-    .dl-main{flex:1;min-width:0}
-    .dl-title{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .dl-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
-    .dl-empty{width:100%;font-family:inherit;font-size:13.5px;color:var(--muted);background:none;border:1.5px dashed var(--faint);border-radius:15px;padding:20px;cursor:pointer}
 
     .subj-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .subj-card{padding:14px;gap:12px}
@@ -533,8 +543,8 @@ function escapeHtml(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt
 /* =========================================================================
    STATE + CALENDAR RENDER
    ========================================================================= */
-const state={view:'month',cursor:new Date(),page:'calendar',day:new Date()};   // day: the chosen day on phones
-const phone=window.matchMedia('(max-width:700px)');
+const state={view:'month',cursor:new Date(),page:'calendar',day:new Date()};   // day: the chosen day in the compact calendar
+const compact=window.matchMedia('(max-width:700px),(max-width:960px) and (hover:none)');   // compact calendar + day list
 const $=id=>document.getElementById(id);
 const scrim=$('scrim'),modal=$('modal'),pill=$('pill'),grid=$('grid'),weekdaysEl=$('weekdays');
 
@@ -571,8 +581,8 @@ function tileEl(date,inMonth){
   dots.innerHTML=lessonsOn(date).slice(0,3).map(l=>`<i style="background:${ChalkSpot.accent((store.subject(l.subjectId)||{}).icon)}"></i>`).join('');t.appendChild(dots);
   if(sameDay(date,state.day))t.classList.add('sel');
   const openAdd=()=>{const s=new Date(date);s.setHours(9,0,0,0);openLessonModal({mode:'create',date:s});};
-  // Phones: a tap chooses the day and lists its lessons below; elsewhere a click adds a lesson
-  t.addEventListener('click',()=>{if(phone.matches)showDay(date);else openAdd();});
+  // Compact calendar: a tap chooses the day and lists its lessons below; elsewhere a click adds a lesson
+  t.addEventListener('click',()=>{if(compact.matches)showDay(date);else openAdd();});
   add.addEventListener('click',e=>{e.stopPropagation();openAdd();});
   t.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';t.classList.add('drop');});
   t.addEventListener('dragleave',()=>t.classList.remove('drop'));
@@ -598,7 +608,7 @@ function renderDayList(){
   const empty=el.querySelector('.dl-empty');if(empty)empty.onclick=add;
 }
 function render(){
-  if(phone.matches)renderDayList();else $('dayList').innerHTML='';
+  if(compact.matches)renderDayList();else $('dayList').innerHTML='';
   weekdaysEl.innerHTML=WD.map(d=>`<div>${d}</div>`).join('');grid.innerHTML='';
   if(state.view==='month'){
     grid.className='grid';
@@ -610,7 +620,7 @@ function render(){
   }else{
     grid.className='grid week';
     const ws=startOfWeekMon(state.cursor),we=addDays(ws,6);
-    $('periodTitle').textContent=ws.getMonth()===we.getMonth()?`${phone.matches?MONTHS[ws.getMonth()].slice(0,3):MONTHS[ws.getMonth()]} ${ws.getDate()}–${we.getDate()}`:`${MONTHS[ws.getMonth()].slice(0,3)} ${ws.getDate()} – ${MONTHS[we.getMonth()].slice(0,3)} ${we.getDate()}`;
+    $('periodTitle').textContent=ws.getMonth()===we.getMonth()?`${compact.matches?MONTHS[ws.getMonth()].slice(0,3):MONTHS[ws.getMonth()]} ${ws.getDate()}–${we.getDate()}`:`${MONTHS[ws.getMonth()].slice(0,3)} ${ws.getDate()} – ${MONTHS[we.getMonth()].slice(0,3)} ${we.getDate()}`;
     for(let i=0;i<7;i++)grid.appendChild(tileEl(addDays(ws,i),true));
   }
 }
@@ -636,6 +646,7 @@ function openLessonModal(opts){
         <div class="field"><label>Start</label><input id="f-start" type="time" value="${toTime(start)}"></div>
         <div class="field"><label>End</label><input id="f-end" type="time" value="${toTime(end)}"></div>
       </div>
+      <div class="time-err" id="f-timeerr" role="alert" hidden>Add a start and end time to save this lesson.</div>
       ${isEdit?`
       <div class="divider"></div>
       <div class="field"><label>Syllabus topic covered</label>
@@ -662,12 +673,16 @@ function openLessonModal(opts){
   scrim.onclick=e=>{if(e.target===scrim)close();};
 
   function commit(){
+    const blank=['#f-start','#f-end'].map(q=>modal.querySelector(q)).find(i=>!i.value);
+    modal.querySelector('#f-timeerr').hidden=!blank;
+    if(blank){blank.focus();return null;}   // times can be cleared; nothing is saved until both are set
     const title=modal.querySelector('#f-title').value.trim()||'Untitled lesson';
     const[sh,sm]=modal.querySelector('#f-start').value.split(':').map(Number);
     const[eh,em]=modal.querySelector('#f-end').value.split(':').map(Number);
     const day=modal.querySelector('#f-date').value,base=day?new Date(day+'T00:00'):start;
     const s=new Date(base);s.setHours(sh,sm,0,0);
-    if(phone.matches&&state.page==='calendar'){state.day=new Date(s);state.cursor=new Date(s);}
+    if(state.page==='calendar'&&(compact.matches||!sameDay(s,start))){   // follow a lesson to its new date
+      state.day=new Date(s);state.cursor=new Date(s);}
     const e=new Date(base);e.setHours(eh,em,0,0);if(e<=s)e.setTime(s.getTime()+30*60000);
     if(isEdit){
       const tt=modal.querySelector('#f-topic').value.trim();const tid=tt?store.ensureTopic(tt):null;
@@ -679,13 +694,13 @@ function openLessonModal(opts){
       return id;
     }
   }
-  modal.querySelector('#f-save').onclick=()=>{commit();render();flash(isEdit?'Lesson saved':'Lesson added');close();};
+  modal.querySelector('#f-save').onclick=()=>{if(!commit())return;render();flash(isEdit?'Lesson saved':'Lesson added');close();};
   if(isEdit){
     modal.querySelector('#f-delete').onclick=()=>{store.removeLesson(L.id);render();flash('Lesson deleted');close();};
-    modal.querySelector('#f-notes').onclick=()=>{const id=commit();close();openEditor(id);};
+    modal.querySelector('#f-notes').onclick=()=>{const id=commit();if(!id)return;close();openEditor(id);};
   }
   scrim.classList.add('open');
-  if(!(isEdit&&phone.matches))setTimeout(()=>modal.querySelector('#f-title').focus(),50);   // don't pop the keyboard over an existing lesson
+  if(!(isEdit&&compact.matches))setTimeout(()=>modal.querySelector('#f-title').focus(),50);   // don't pop the keyboard over an existing lesson
 }
 
 /* =========================================================================
@@ -711,7 +726,7 @@ function openEditor(lessonId){
   edBody.innerHTML=l.doc||'';
   edStatus.textContent='Saved';
   editor.classList.add('open');fitTitle();
-  if(!phone.matches)setTimeout(()=>edBody.focus(),60);
+  if(!compact.matches)setTimeout(()=>edBody.focus(),60);
 }
 function closeEditor(){flushSave();editor.classList.remove('open');curLessonId=null;refreshViews();}
 function markDirty(){edStatus.textContent='Saving…';clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,500);}
@@ -802,11 +817,44 @@ $('edPresent').onclick=()=>{flushSave();openPresent(curLessonId);};
 const present=$('present'),prStage=$('prStage');
 let prSlides=[],prIdx=0;
 
+/* Cut one block that is taller than a slide into pieces that fit: lists between items,
+   everything else between words. Bold, italics and numbering carry over. */
+function splitBlock(html,tooTall){
+  const out=[];let rest=html;
+  while(tooTall(rest)){
+    const box=document.createElement('div');box.innerHTML=rest;
+    const el=box.firstElementChild;if(!el)break;
+    const isList=/^(UL|OL)$/.test(el.tagName);
+    const cuts=[];   // places to cut, in reading order: [node, offset]
+    if(isList)for(let i=1;i<el.childNodes.length;i++)cuts.push([el,i]);
+    const words=[];
+    const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    while(walk.nextNode()){const re=/\s+(?=\S)/g;let m;while((m=re.exec(walk.currentNode.data)))words.push([walk.currentNode,m.index+m[0].length]);}
+    const part=(cut,first)=>{
+      const r=document.createRange();r.selectNodeContents(el);
+      if(first)r.setEnd(...cut);else r.setStart(...cut);
+      const shell=el.cloneNode(false);shell.appendChild(r.cloneContents());
+      if(!first&&el.tagName==='OL'){const done=document.createRange();done.selectNodeContents(el);done.setEnd(...cut);
+        const items=done.cloneContents().childElementCount;
+        shell.start=el.start+(isList&&cut[0]===el?items:Math.max(0,items-1));}
+      return shell;
+    };
+    // the last cut whose first part still fits
+    const best=list=>{let lo=0,hi=list.length-1,at=-1;
+      while(lo<=hi){const mid=(lo+hi)>>1;if(tooTall(part(list[mid],true).outerHTML))hi=mid-1;else{at=mid;lo=mid+1;}}
+      return at<0?null:list[at];};
+    const cut=best(cuts)||best(words);
+    if(!cut||!part(cut,true).textContent.trim()||!part(cut,false).textContent.trim())break;
+    out.push(part(cut,true).outerHTML);rest=part(cut,false).outerHTML;
+  }
+  out.push(rest);return out;
+}
+
 /* Split a run of text blocks under a heading into as many slides as needed so
    nothing clips. Measures real rendered height against the live stage. */
 function paginateContent(heading,blocks){
   const pad=window.innerHeight*0.12;
-  const availH=Math.max(220,(prStage.clientHeight||window.innerHeight)-pad-20);
+  const availH=Math.max(160,(prStage.clientHeight||window.innerHeight)-pad-20);
   const availW=Math.min(1000,(prStage.clientWidth||window.innerWidth)-window.innerWidth*0.16-10);
   const probe=document.createElement('div');
   probe.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden;width:'+availW+'px';
@@ -816,7 +864,9 @@ function paginateContent(heading,blocks){
   const slides=[];let cur='';let part=0;
   const label=()=>heading?(part>0?heading+' (cont.)':heading):'';
   const measure=html=>{inner.innerHTML=(label()?`<h2>${escapeHtml(label())}</h2>`:'')+`<div class="prose">${html}</div>`;return inner.scrollHeight;};
-  blocks.forEach(b=>{
+  const tooTall=html=>measure(html)>availH;
+  const contTooTall=html=>{part=1;const t=tooTall(html);part=0;return t;};   // later pieces carry the longer "(cont.)" heading
+  blocks.flatMap(b=>tooTall(b)?splitBlock(b,contTooTall):[b]).forEach(b=>{
     const next=cur+b;
     if(cur&&measure(next)>availH){slides.push({kind:'content',heading:label(),html:cur});part++;cur=b;}
     else cur=next;
@@ -874,6 +924,13 @@ function openPresent(lessonId){
   prSlides=buildSlides(l);prIdx=0;renderSlide();
   document.addEventListener('keydown',prKey);
 }
+// Turning the device changes how much fits, so lay the slides out again and stay near the same place
+window.addEventListener('resize',()=>{
+  if(!present.classList.contains('open'))return;
+  const l=store.lesson(curLessonId);if(!l)return;
+  const at=prSlides.length>1?prIdx/(prSlides.length-1):0;
+  prSlides=buildSlides(l);prIdx=Math.round(at*(prSlides.length-1));renderSlide();
+});
 function closePresent(){present.classList.remove('open');document.removeEventListener('keydown',prKey);}
 function prGo(d){prIdx=Math.max(0,Math.min(prSlides.length-1,prIdx+d));renderSlide();}
 function prKey(e){
@@ -1233,10 +1290,10 @@ async function exportJSON(){
 function step(dir){
   if(state.view==='month')state.cursor=new Date(state.cursor.getFullYear(),state.cursor.getMonth()+dir,1);
   else state.cursor=addDays(state.cursor,7*dir);
-  // keep the phone's chosen day inside the period on screen
+  // keep the compact calendar's chosen day inside the period on screen
   const now=new Date(),c=state.cursor;
   state.day=state.view==='week'?addDays(state.day,7*dir):(c.getMonth()===now.getMonth()&&c.getFullYear()===now.getFullYear()?now:new Date(c));
-  if(phone.matches)state.cursor=new Date(state.day);
+  if(compact.matches)state.cursor=new Date(state.day);
   render();
 }
 function boot(){
@@ -1248,10 +1305,10 @@ function boot(){
   $('todayBtn').onclick=()=>{state.cursor=new Date();state.day=new Date();render();};
   $('viewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     state.view=b.dataset.view;document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.toggle('on',x===b));render();});
-  $('addBtn').onclick=()=>{const s=new Date();s.setMinutes(0,0,0);s.setHours(Math.max(8,Math.min(16,s.getHours())));if(phone.matches)s.setFullYear(state.day.getFullYear(),state.day.getMonth(),state.day.getDate());openLessonModal({mode:'create',date:s});};
+  $('addBtn').onclick=()=>{const s=new Date();s.setMinutes(0,0,0);s.setHours(Math.max(8,Math.min(16,s.getHours())));if(compact.matches)s.setFullYear(state.day.getFullYear(),state.day.getMonth(),state.day.getDate());openLessonModal({mode:'create',date:s});};
   $('exportBtn').onclick=exportJSON;
-  phone.addEventListener('change',refreshViews);
-  if(!store.lessons().length)setTimeout(()=>flash(phone.matches?'Tap a day to add your first lesson':'Click any day to add your first lesson'),600);
+  compact.addEventListener('change',refreshViews);
+  if(!store.lessons().length)setTimeout(()=>flash(compact.matches?'Tap a day to add your first lesson':'Click any day to add your first lesson'),600);
 }
 boot();
 </script>
