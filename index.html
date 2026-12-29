@@ -217,12 +217,13 @@
   .pr-kicker{font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
   .pr-img{max-height:66vh;max-width:100%;width:auto;border-radius:16px;box-shadow:0 10px 40px rgba(23,22,31,.14)}
   .pr-cap{font-size:clamp(14px,1.5vw,19px);color:var(--ink-soft);margin-top:20px;font-style:italic;max-width:760px;line-height:1.5}
-  .pr-foot{flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:20px;padding:18px;border-top:1px solid var(--line-soft)}
+  .pr-foot{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-top:1px solid var(--line-soft)}
   .pr-foot .count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:60px;text-align:center}
+  .pr-move{display:flex;align-items:center;gap:8px}
   .pr-nav{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink-soft)}
   .pr-nav:hover{background:var(--line-soft)}
   .pr-nav svg{width:18px;height:18px;stroke-width:2}
-  .pr-close{position:absolute;top:18px;right:20px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;font-weight:560;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px}
+  .pr-close{height:40px;background:#fff;border:1px solid var(--line);cursor:pointer;color:var(--ink-soft);font-size:13px;font-weight:560;display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:20px}
   .pr-close:hover{background:var(--line-soft);color:var(--ink)}
   .pr-progress{position:absolute;top:0;left:0;height:3px;background:var(--ink);transition:width .25s}
 
@@ -354,6 +355,7 @@
     .ed-scroll{padding:28px 18px 100px}
     .ed-title{font-size:30px}
     .pr-nav{width:48px;height:48px}
+    .pr-close{height:48px;border-radius:24px;padding:0 20px}
     .pill{bottom:calc(76px + env(safe-area-inset-bottom));white-space:nowrap}
   }
   @media (hover:none){.subj-card:hover{transform:none;box-shadow:none;border-color:var(--line)}}
@@ -477,12 +479,14 @@
 <!-- Present / slides -->
 <div class="present" id="present">
   <div class="pr-progress" id="prProgress"></div>
-  <button class="pr-close" id="prClose"><span class="kbd">Esc to exit</span><span class="touch">Exit</span> ✕</button>
   <div class="pr-stage" id="prStage"></div>
   <div class="pr-foot">
-    <button class="pr-nav" id="prPrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <div class="count" id="prCount"></div>
-    <button class="pr-nav" id="prNext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button class="pr-close" id="prClose"><span class="kbd">Esc to exit</span><span class="touch">Exit</span> ✕</button>
+    <div class="pr-move">
+      <button class="pr-nav" id="prPrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="count" id="prCount"></div>
+      <button class="pr-nav" id="prNext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
   </div>
 </div>
 
