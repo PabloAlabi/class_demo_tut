@@ -28,6 +28,8 @@ Data persists in the browser's `localStorage` (key `class-planner-v1`). The data
 
 No server required. Your data lives in that browser.
 
+To run it for schools, with sign-in and a separate database for each one, see [docs/schools.md](docs/schools.md).
+
 ---
 
 ## The core lesson: build in small, reviewable steps
