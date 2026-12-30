@@ -249,6 +249,35 @@
   .sp-tile.sel:has(.ck-spot){border-color:var(--ink);padding:2px;background:linear-gradient(var(--ck-board),var(--ck-board)) content-box,#fff}
   .sp-tile.sel .ck-board{inset:2px;width:auto;height:auto;clip-path:inset(0 round 8px)}
 
+  /* ===================== SCHOOL SIGN-IN (accounts.js) ===================== */
+  .gate{position:fixed;inset:0;z-index:200;background:var(--paper);display:grid;place-items:center;padding:20px;overflow:auto}
+  .gate-card{width:100%;max-width:380px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:28px 26px}
+  .gate-school{display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px;margin-bottom:24px}
+  .gate-school .mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;color:#fff}
+  .gate-card h1{font-size:22px;font-weight:650;letter-spacing:-.4px;margin-bottom:8px}
+  .gate-card p{font-size:14px;line-height:1.5;color:var(--ink-soft)}
+  .gate-card h1+.field,.gate-card p+.field{margin-top:18px}
+  .gate-card .btn{width:100%;justify-content:center;min-height:44px}
+  .gate-link{display:block;margin:14px auto 0;padding:8px;border:none;background:none;font:inherit;font-size:13.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer}
+  .form-error{color:var(--danger);font-size:13px;line-height:1.45}
+  .form-error:not(:empty){margin:10px 0}
+  .btn:disabled{opacity:.55;cursor:default}
+  .field input[readonly]{color:var(--muted)}
+  .account{max-width:520px}
+  .account h3{font-size:13.5px;font-weight:650;margin-bottom:12px}
+  .account .invite{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+  .invite-link{margin-top:14px;font-size:13px;line-height:1.5;color:var(--ink-soft)}
+  .invite-link input{width:100%;margin:8px 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--paper)}
+  .person{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line-soft);font-size:13.5px}
+  .person>div{flex:1;min-width:0}
+  .person b,.person div span{display:block;font-weight:600;overflow-wrap:anywhere}
+  .person div span{font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+  .person.off b{color:var(--muted)}
+  .person select{border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)}
+  .person .btn{padding:8px 11px;white-space:nowrap}
+  .person .you{font-size:12.5px;color:var(--muted)}
+  @media (max-width:480px){.person{flex-wrap:wrap}.person>div{flex-basis:100%}}
+
   /* ===================== RESPONSIVE ===================== */
   .day-list,.dots,.move-date,.pr-close .touch{display:none}
 
@@ -492,11 +521,13 @@
 
 <div class="pill" id="pill"></div>
 
+<script src="schools.js"></script>
+<script src="accounts.js"></script>
 <script>
 /* =========================================================================
    DATA LAYER
    ========================================================================= */
-const KEY='class-planner-v1';
+let KEY='class-planner-v1';
 const DEFAULT_SUBJECTS=[
   {id:'sub_math',name:'Mathematics',color:'#1b1a22',icon:'compass'},
   {id:'sub_eng', name:'English',    color:'#343340',icon:'pen'},
@@ -1314,7 +1345,8 @@ function boot(){
   compact.addEventListener('change',refreshViews);
   if(!store.lessons().length)setTimeout(()=>flash(compact.matches?'Tap a day to add your first lesson':'Click any day to add your first lesson'),600);
 }
-boot();
+// At a school's web address, sign in first. Without accounts.js the planner works on its own, as before.
+(window.Accounts?Accounts.start():Promise.resolve()).then(()=>{if(window.Accounts)KEY=Accounts.storageKey(KEY);boot();});
 </script>
 </body>
 </html>
