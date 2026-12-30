@@ -29,6 +29,12 @@ Lessons are still saved in the browser. They are kept apart per person, but sign
    Their link is the school's address followed by `#invite=` and the result.
 7. Add the school to `schools.js`, using its publishable key.
 
+## Put the app online
+
+Cloudflare serves the app from this repository (`wrangler.jsonc`). Connect it once under **Workers & Pages > Create > Import a repository**; after that, every change merged to `main` goes online by itself. Only the files allowed in `.assetsignore` are published.
+
+`greenfield` and `harbour` in `schools.js` are made-up schools for testing. Open them with `?school=greenfield` or `?school=harbour`.
+
 ## Change the database
 
 Add a new file to `supabase/migrations`; never edit one that has been applied. Run the tests, then `scripts/update-schools.sh`, which updates every school in turn and stops if one fails.

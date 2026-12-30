@@ -7,3 +7,4 @@ References/
 schools.private
 .env*
 supabase/.temp/
+.wrangler/

@@ -1,0 +1,6 @@
+# Only the app itself goes online. A new file the app needs must be added here.
+/*
+!/index.html
+!/accounts.js
+!/schools.js
+!/vendor
