@@ -133,7 +133,7 @@ window.Accounts = (() => {
     box.querySelector('[data-do=out]').onclick = async ({ currentTarget: button }) => {
       button.disabled = true;
       // phones get shared, so signing out clears this person's lessons from the device, but only once they are all online
-      if (await Lessons.finish()) { store.save = () => true; localStorage.removeItem(lessonsKey); }
+      if (await Lessons.finish()) { store.save = () => true; localStorage.removeItem(lessonsKey); await Pictures.clear(); }
       else if (!warned) {
         warned = true; button.disabled = false; button.textContent = 'Sign out anyway';
         box.querySelector('.out-error').textContent = `${Lessons.waiting() === 1 ? '1 change hasn\'t' : `${Lessons.waiting()} changes haven't`} been sent yet. Connect to the internet first, or sign out anyway: they stay on this device and are sent when you next sign in here.`;
@@ -284,6 +284,7 @@ window.Accounts = (() => {
   }
   async function openLessons() {
     if (!me) return;
+    Pictures.start(db, me.id, `pictures:${schoolId}:${me.id}`);
     const start = () => Lessons.start(db, showWaiting);
     if (store.db.sync?.since) { gate.remove(); start().then(() => refreshViews()); return; }
     screen({ title: 'Opening your lessons…' });

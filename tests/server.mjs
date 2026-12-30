@@ -13,13 +13,13 @@ const jwt = (claims, secret) => {
 export const schools = Object.fromEntries(['a', 'b'].map((n, i) => [n, {
   url: `http://127.0.0.1:8080/school-${n}`,
   key: jwt({ role: 'anon', exp: 4102444800 }, `test-only-secret-for-school-${n}-0123456789abcdef`),
-  auth: 9101 + i, rest: 9201 + i,
+  auth: 9101 + i, rest: 9201 + i, storage: 9301 + i,
 }]));
 const types = { '.html': 'text/html', '.js': 'text/javascript' };
 
 export const serve = () => new Promise((ready) => {
   const server = http.createServer(async (req, res) => {
-    const api = req.url.match(/^\/school-([ab])\/(auth|rest)\/v1(.*)/);
+    const api = req.url.match(/^\/school-([ab])\/(auth|rest|storage)\/v1(.*)/);
     if (api) {
       const [, n, kind, rest] = api;
       req.pipe(http.request({ host: '127.0.0.1', port: schools[n][kind], path: rest || '/', method: req.method, headers: req.headers },

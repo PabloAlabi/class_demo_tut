@@ -38,6 +38,11 @@ window.Lessons = (() => {
       if (sync().pending[id] === edit) delete sync().pending[id];   // otherwise it was edited again meanwhile
     };
     if (!lesson) return remove(id, done);
+    if (Pictures.hasInline(lesson.doc)) {   // from before pictures were kept apart, or pasted in with text
+      const doc = lesson.doc, lighter = await Pictures.unpack(doc);
+      if (lesson.doc === doc) lesson.doc = lighter;
+    }
+    await Pictures.send(lesson.doc);
     const row = toRow(lesson);
     if (!lesson.rev) {
       const { data, error } = await table().insert({ id, ...row }).select('rev').single();
@@ -49,6 +54,7 @@ window.Lessons = (() => {
     }
     // Another device changed it first. This newer edit is used, and the other version becomes a lesson of its own.
     const other = await readOne(id);
+    await Pictures.send(row.doc, true);
     if (!other) {
       if (lesson.rev) { delete lesson.rev; return send(id); }
       throw new Error('lesson not found');
@@ -88,7 +94,7 @@ window.Lessons = (() => {
         if (sync().pending[r.id] || mine?.rev >= r.rev) continue;
         if (r.id === curLessonId) { held = true; continue; }   // open in the notes editor: leave it until it's closed
         if (r.deleted) { if (!mine) continue; store.db.lessons = store.db.lessons.filter((l) => l.id !== r.id); }
-        else put(fromRow(r));
+        else { put(fromRow(r)); if (Pictures.hasInline(r.doc)) { sync().pending[r.id] = 1; again = true; } }
         changed = true;
       }
       const last = rows.at(-1)?.updated_at;
@@ -110,12 +116,28 @@ window.Lessons = (() => {
           try { await send(id); } catch (e) { error = e; if (!e.code) break; }   // no code: no connection, so stop trying the rest
         }
         if (!error || error.code) changed = await receive();
+        if (!error) afterwards();
       } catch (e) { error = e; }
       if (error) console.warn('Lessons not saved online yet:', error.message);
       failed = !!error; store.save();
       return changed;
     })().finally(() => { busy = null; status(); if (again) { again = false; soon(); } });
     return busy;
+  }
+  // Once everything is up to date: once a day, pictures that no lesson uses are removed. Then pictures for
+  // current lessons are fetched for offline use.
+  let tidying = false;
+  async function afterwards() {
+    if (tidying || !navigator.onLine) return;
+    tidying = true;
+    try {
+      if (!waiting() && !curLessonId && !(Date.now() - sync().tidied < 864e5)) {
+        await Pictures.tidy(store.lessons().map((l) => l.doc));
+        sync().tidied = Date.now(); store.save();
+      }
+      const recent = Date.now() - 14 * 864e5;
+      await Pictures.fetchAhead(store.lessons().filter((l) => new Date(l.start) > recent).map((l) => l.doc));
+    } catch (e) { console.warn('Pictures not tidied yet:', e.message); } finally { tidying = false; }
   }
   const soon = () => { clearTimeout(timer); timer = setTimeout(async () => { if (await run() && !document.querySelector('.scrim.open')) refreshViews(); }, 1200); };
   const status = () => onStatus({ waiting: waiting(), failed });
@@ -124,7 +146,7 @@ window.Lessons = (() => {
   async function start(client, showStatus) {
     db = client; onStatus = showStatus;
     // lessons made here before online saving existed have never been sent
-    for (const l of store.lessons()) if (!l.rev) sync().pending[l.id] ||= 1;
+    for (const l of store.lessons()) if (!l.rev || Pictures.hasInline(l.doc)) sync().pending[l.id] ||= 1;
     store.sync = {
       // Device full: keep only what still has to be sent. The rest is online and comes back at the next start.
       saveSmall(key) {

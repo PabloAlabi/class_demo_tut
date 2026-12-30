@@ -14,7 +14,8 @@ Each person's lessons are saved online and follow them to any device. Nobody els
 
 - The device keeps a copy. Without a connection, changes wait there (**Waiting** beside Account) and are sent later. The app also opens without a connection for whoever is signed in on that device (`sw.js` keeps a copy of it). Signing in needs a connection.
 - If two devices change one lesson, the newer edit is used and the other is kept as "(other version)".
-- Signing out clears the lessons from the device once they are all online.
+- Pictures are stored apart from the notes, in a private folder per person (the `pictures` bucket), with a copy on the device. Pictures for lessons from the last two weeks onwards are fetched ahead for offline use. Once a day, pictures no lesson uses any more are removed.
+- Signing out clears the lessons and pictures from the device once they are all online.
 
 Apply database changes to every school **before** merging the app code that needs them.
 
