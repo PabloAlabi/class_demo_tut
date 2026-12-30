@@ -1,6 +1,6 @@
 /* Keeps a copy of the app on the device, so it opens without a connection. Lessons are not kept here:
    see lessons.js. All files are updated together, so a half-finished download can never mix two versions. */
-const FILES = ['./', 'accounts.js', 'lessons.js', 'schools.js', 'vendor/supabase.js'];   // everything the app needs to open
+const FILES = ['./', 'accounts.js', 'pictures.js', 'lessons.js', 'schools.js', 'vendor/supabase.js'];   // everything the app needs to open
 const WAIT = 2500;   // on a slow connection, open the copy we have and use the new version next time
 const at = (file) => new URL(file, self.registration.scope).href;
 

@@ -195,6 +195,7 @@
   .prose img{max-width:100%;border-radius:12px;display:block;margin:0 auto}
   .prose figcaption{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;color:var(--muted);text-align:center;margin-top:9px;font-style:italic;outline:none;min-height:1em}
   .ed-body figcaption{cursor:text}
+  .ed-body img[data-pic]:not([src]){width:100%;height:120px;background:var(--line-soft)}   /* still on its way, or offline */
   .ed-body figure img{cursor:pointer;transition:box-shadow .12s}
   .ed-body figure img:hover{box-shadow:0 0 0 3px var(--accent-soft)}
   .ed-body figcaption:empty::before{content:attr(data-ph);color:var(--faint);font-style:italic}
@@ -525,6 +526,7 @@
 <div class="pill" id="pill"></div>
 
 <script src="schools.js"></script>
+<script src="pictures.js"></script>
 <script src="lessons.js"></script>
 <script src="accounts.js"></script>
 <script>
@@ -764,7 +766,7 @@ function openEditor(lessonId){
   $('edMeta').innerHTML=`<span class="dot" style="background:${subj?subj.color:'#908e99'}"></span>${subj?subj.name:''}`;
   $('edSub').textContent=`${fmtLong(new Date(l.start))} · ${fmtTime(new Date(l.start))}–${fmtTime(new Date(l.end))}`;
   edTitle.value=l.title;
-  edBody.innerHTML=l.doc||'';
+  edBody.innerHTML=l.doc||'';if(window.Pictures)Pictures.show(edBody);
   showSaved();
   editor.classList.add('open');fitTitle();
   if(!compact.matches)setTimeout(()=>edBody.focus(),60);
@@ -773,7 +775,7 @@ function showSaved(){edStatus.textContent=store.sync?store.sync.label():'Saved';
 function closeEditor(){flushSave();editor.classList.remove('open');curLessonId=null;refreshViews();}
 function markDirty(){edStatus.textContent='Saving…';clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,500);}
 function flushSave(){if(!curLessonId)return;clearTimeout(saveTimer);saveTimer=null;
-  store.updateLesson(curLessonId,{title:edTitle.value.trim()||'Untitled lesson',doc:edBody.innerHTML});
+  store.updateLesson(curLessonId,{title:edTitle.value.trim()||'Untitled lesson',doc:window.Pictures?Pictures.clean(edBody):edBody.innerHTML});
   showSaved();}
 
 // The title wraps onto extra lines instead of being cut off; Enter moves on to the notes
@@ -797,9 +799,12 @@ function insertAtCaret(node){
   range.setStartAfter(node);range.collapse(true);
   sel.removeAllRanges();sel.addRange(range);savedRange=range.cloneRange();
 }
-function insertImage(src){
+async function insertImage(src){
+  const into=curLessonId;
+  const kept=window.Pictures&&await Pictures.add(src);   // null: the picture goes inside the note
+  if(curLessonId!==into)return;   // the lesson was closed meanwhile
   const fig=document.createElement('figure');
-  const img=document.createElement('img');img.src=src;fig.appendChild(img);
+  const img=document.createElement('img');img.src=kept?kept.url:src;if(kept)img.dataset.pic=kept.id;fig.appendChild(img);
   const cap=document.createElement('figcaption');cap.setAttribute('data-ph','Add a caption…');fig.appendChild(cap);
   insertAtCaret(fig);
   const p=document.createElement('p');p.appendChild(document.createElement('br'));fig.after(p);
@@ -837,7 +842,7 @@ $('edToolbar').addEventListener('mousedown',e=>{
 });
 edFile.onchange=async e=>{
   const files=[...e.target.files];edFile.value='';
-  for(const f of files){try{insertImage(await compressImage(f));}catch(_){flash('Could not read an image');}}
+  for(const f of files){try{await insertImage(await compressImage(f));}catch(_){flash('Could not read an image');}}
 };
 // Paste an image copied from the web (or anywhere) straight into the notes
 edBody.addEventListener('paste',async e=>{
@@ -845,7 +850,7 @@ edBody.addEventListener('paste',async e=>{
   for(const it of items){
     if(it.type&&it.type.indexOf('image')===0){
       e.preventDefault();const f=it.getAsFile();
-      if(f){try{insertImage(await compressImage(f));}catch(_){flash('Could not read the pasted image');}}
+      if(f){try{await insertImage(await compressImage(f));}catch(_){flash('Could not read the pasted image');}}
       return;
     }
   }
@@ -922,7 +927,7 @@ function buildSlides(l){
   const slides=[];const subj=store.subject(l.subjectId);
   slides.push({kind:'title',title:l.title,sub:`${subj?subj.name:''} · ${fmtLong(new Date(l.start))}`});
   // 1) parse doc into ordered sections (split on headings / slide-breaks)
-  const wrap=document.createElement('div');wrap.innerHTML=l.doc||'';
+  const wrap=document.createElement('div');wrap.innerHTML=l.doc||'';if(window.Pictures)Pictures.fill(wrap);
   const sections=[];let cur=null;
   const newSec=h=>{cur={heading:h||'',items:[]};sections.push(cur);};
   Array.from(wrap.childNodes).forEach(n=>{
@@ -931,7 +936,7 @@ function buildSlides(l){
       if(tag==='hr'){newSec('');return;}
       if(!cur)newSec('');
       if(tag==='figure'||tag==='img'){const img=tag==='img'?n:n.querySelector('img');const cap=n.querySelector?n.querySelector('figcaption'):null;
-        cur.items.push({type:'image',src:img?img.getAttribute('src'):'',caption:cap?cap.textContent.trim():''});return;}
+        cur.items.push({type:'image',src:img&&img.getAttribute('src')||'',caption:cap?cap.textContent.trim():''});return;}
       if(n.textContent.trim())cur.items.push({type:'block',html:n.outerHTML});
     }else if(n.nodeType===3&&n.textContent.trim()){if(!cur)newSec('');cur.items.push({type:'block',html:'<p>'+escapeHtml(n.textContent)+'</p>'});}
   });
@@ -954,14 +959,15 @@ function renderSlide(){
   if(s.kind==='title')
     prStage.innerHTML=`<div class="slide title"><div><h1>${escapeHtml(s.title)}</h1><div class="s-sub">${escapeHtml(s.sub)}</div></div></div>`;
   else if(s.kind==='image')
-    prStage.innerHTML=`<div class="slide image"><div class="slide-inner">${s.heading?`<div class="pr-kicker">${escapeHtml(s.heading)}</div>`:''}<img class="pr-img" src="${s.src}">${s.caption?`<div class="pr-cap">${escapeHtml(s.caption)}</div>`:''}</div></div>`;
+    prStage.innerHTML=`<div class="slide image"><div class="slide-inner">${s.heading?`<div class="pr-kicker">${escapeHtml(s.heading)}</div>`:''}${s.src?`<img class="pr-img" src="${s.src}">`:'<p style="color:#908e99">This picture needs an internet connection.</p>'}${s.caption?`<div class="pr-cap">${escapeHtml(s.caption)}</div>`:''}</div></div>`;
   else
     prStage.innerHTML=`<div class="slide"><div class="slide-inner">${s.heading?`<h2>${escapeHtml(s.heading)}</h2>`:''}<div class="prose">${s.html}</div></div></div>`;
   $('prCount').textContent=`${prIdx+1} / ${prSlides.length}`;
   $('prProgress').style.width=((prIdx+1)/prSlides.length*100)+'%';
 }
-function openPresent(lessonId){
+async function openPresent(lessonId){
   const l=store.lesson(lessonId);if(!l)return;
+  if(window.Pictures)await Pictures.ready(l.doc);
   present.classList.add('open');       // show first so pagination can measure real heights
   prSlides=buildSlides(l);prIdx=0;renderSlide();
   document.addEventListener('keydown',prKey);
@@ -1324,7 +1330,8 @@ function refreshViews(){render();if(state.page==='subjects'){curSubject?renderSu
    EXPORT / NAV / BOOT
    ========================================================================= */
 async function exportJSON(){
-  const data=JSON.stringify({...store.db,sync:undefined},null,2);
+  const lessons=[];for(const l of store.lessons())lessons.push({...l,doc:window.Pictures?await Pictures.pack(l.doc):l.doc});
+  const data=JSON.stringify({...store.db,lessons,sync:undefined},null,2);
   const downloads=await(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null));
   if(downloads){try{await downloads.save({filename:'class-planner-export.json',data});flash('Exported JSON');}catch(e){flash('Export cancelled');}}
   else{const b=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='class-planner-export.json';a.click();URL.revokeObjectURL(a.href);flash('Exported JSON');}
