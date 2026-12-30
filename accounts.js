@@ -1,7 +1,7 @@
 /* Sign-in, invitations and people for one school. See docs/schools.md.
    These screens are for convenience only: the school's database enforces who may do what. */
 window.Accounts = (() => {
-  let db, schoolId, schoolName = 'Class Planner', me = null, gate;
+  let db, tokenKey, schoolId, schoolName = 'Class Planner', me = null, gate;
 
   const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -139,7 +139,7 @@ window.Accounts = (() => {
         box.querySelector('.out-error').textContent = `${Lessons.waiting() === 1 ? '1 change hasn\'t' : `${Lessons.waiting()} changes haven't`} been sent yet. Connect to the internet first, or sign out anyway: they stay on this device and are sent when you next sign in here.`;
         return;
       }
-      await db.auth.signOut({ scope: 'local' }); location.replace(homeUrl());
+      await signOut(); location.replace(homeUrl());
     };
     document.body.append(box);
     if (me.role === 'admin') adminTools(box);
@@ -205,16 +205,42 @@ window.Accounts = (() => {
       if (recovering) { await chooseNewPassword(); recovering = false; }
       const { data, error } = await db.from('members').select('id,email,full_name,role,active').eq('id', session.user.id).maybeSingle();
       if (error && !/jwt/i.test(error.message)) throw error;
-      if (data?.active) { me = data; return; }
-      await db.auth.signOut({ scope: 'local' });
+      if (data?.active) { me = data; remember(); return; }
+      await signOut();
       if (data) await new Promise((done) => screen({ title: 'Your account is switched off', text: 'Ask your school admin if you think this is a mistake.', link: 'Back to sign in', onLink: done }));
     }
+  }
+
+  // Who last signed in here, so the planner opens at once, and without a connection. It only decides what is
+  // shown on this device: the database still checks every request.
+  const remember = () => { try { localStorage.setItem(`${tokenKey}:me`, JSON.stringify({ me, schoolName })); } catch { /* full: needs a connection next time */ } };
+  const forget = () => localStorage.removeItem(`${tokenKey}:me`);
+  function remembered() {
+    try { return localStorage.getItem(tokenKey) && JSON.parse(localStorage.getItem(`${tokenKey}:me`)); } catch { return null; }
+  }
+  // works without a connection too: the sign-in is always removed from this device
+  async function signOut() {
+    forget();
+    await db.auth.signOut({ scope: 'local' }).catch(() => {});
+    localStorage.removeItem(tokenKey);
+  }
+  // Opened from memory: check with the school as soon as it can be reached.
+  async function verify() {
+    if (!navigator.onLine) return;
+    try {
+      const { session } = must(await db.auth.getSession());
+      if (!session) { forget(); location.replace(homeUrl()); return; }
+      const data = must(await db.from('members').select('id,email,full_name,role,active').eq('id', session.user.id).maybeSingle());
+      if (!data?.active) { forget(); location.reload(); return; }
+      me = data; remember();
+      removeEventListener('online', verify); document.removeEventListener('visibilitychange', verify);
+    } catch (e) { console.warn('Account not checked yet:', e.message); }   // tries again when the connection returns
   }
 
   async function start() {
     const school = pickSchool();
     if (!school) return;
-    schoolId = school.id;
+    schoolId = school.id; tokenKey = `school-${schoolId}`;
     gate = document.body.appendChild(el('<div class="gate"></div>'));
     // read the link's secret, then take it out of the address bar and history
     const hash = new URLSearchParams(location.hash.slice(1));
@@ -223,8 +249,12 @@ window.Accounts = (() => {
     for (;;) {
       try {
         if (!window.supabase) await loadScript('vendor/supabase.js');
-        db ||= window.supabase.createClient(school.url, school.key, { auth: { storageKey: `school-${schoolId}`, flowType: 'implicit' } });
-        await enter(token, recovering);
+        db ||= window.supabase.createClient(school.url, school.key, { auth: { storageKey: tokenKey, flowType: 'implicit' } });
+        const known = !token && !recovering && remembered();
+        if (known) {
+          ({ me, schoolName } = known); document.title = schoolName;
+          addEventListener('online', verify); document.addEventListener('visibilitychange', verify); setTimeout(verify);
+        } else await enter(token, recovering);
         break;
       } catch (e) {
         console.error(e);
@@ -238,7 +268,7 @@ window.Accounts = (() => {
     nav.onclick = openAccount;
     document.querySelector('.nav').append(nav);
     // signed out in another tab
-    db.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') location.replace(homeUrl()); });
+    db.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { forget(); location.replace(homeUrl()); } });
   }
 
   // each person's lessons stay apart, even on a shared phone

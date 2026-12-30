@@ -343,6 +343,7 @@
     .nav-item{position:relative;flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:4px;min-height:52px;padding:7px 2px 6px;font-size:11px;line-height:1.2}
     .nav-item svg{width:20px;height:20px}
     .nav-item .tag{position:absolute;top:4px;left:calc(50% + 11px);margin:0;font-size:7.5px;line-height:1;letter-spacing:0;padding:2px 3px}
+    #navAccount .tag{top:-5px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--ink-soft);font-size:8.5px}   /* last in the row: no space beside it */
 
     .topbar{padding:18px 16px 14px}
     .topbar .title-wrap h1{font-size:24px;line-height:1.1}
@@ -1358,6 +1359,8 @@ function boot(){
   if(window.Accounts)await Accounts.openLessons();
   boot();
 })();
+// opens without a connection next time
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
