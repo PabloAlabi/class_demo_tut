@@ -15,7 +15,7 @@ export const schools = Object.fromEntries(['a', 'b'].map((n, i) => [n, {
   key: jwt({ role: 'anon', exp: 4102444800 }, `test-only-secret-for-school-${n}-0123456789abcdef`),
   auth: 9101 + i, rest: 9201 + i, storage: 9301 + i,
 }]));
-const types = { '.html': 'text/html', '.js': 'text/javascript' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png' };
 
 export const serve = () => new Promise((ready) => {
   const server = http.createServer(async (req, res) => {
@@ -27,7 +27,7 @@ export const serve = () => new Promise((ready) => {
       return;
     }
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/\/$/, '/index.html');
-    if (path === '/schools.js') return res.writeHead(200, { 'content-type': types['.js'] }).end(`window.SCHOOLS=${JSON.stringify({ a: schools.a, b: schools.b })}`);
+    if (path === '/schools.js') return res.writeHead(200, { 'content-type': types['.js'] }).end(`window.SCHOOLS=${JSON.stringify({ a: { ...schools.a, colour: '#1f6b45', logo: 'logos/greenfield.png' }, b: { ...schools.b, colour: '#f2c230' } })}`);
     try { res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' }).end(await readFile(join(root, path))); } catch { res.writeHead(404).end(); }
   });
   server.listen(8080, '127.0.0.1', () => ready(server));

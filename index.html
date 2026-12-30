@@ -9,6 +9,7 @@
     --ink:#17161f;--ink-soft:#49474f;--muted:#908e99;--faint:#c4c2cc;
     --line:#e8e7ec;--line-soft:#f1f0f4;--paper:#f6f6f8;--card:#ffffff;
     --tile:#efeef2;--tile-out:#f6f6f8;--accent:#17161f;--accent-soft:#e9e8ec;--danger:#b23b4d;
+    --brand:var(--ink);--on-brand:#fff;--brand-line:var(--ink);   /* a school's own colour: set in accounts.js */
     --radius:16px;--shadow:0 1px 2px rgba(23,22,31,.04),0 10px 30px rgba(23,22,31,.05);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
   }
@@ -20,14 +21,15 @@
   /* Sidebar */
   .sidebar{width:230px;flex-shrink:0;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px}
   .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px}
-  .brand .mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+  .mark{width:30px;height:30px;flex-shrink:0;border-radius:9px;overflow:hidden;background:var(--brand);display:grid;place-items:center;color:var(--on-brand);font-weight:700;font-size:15px}
+  .mark img{display:block;width:100%;height:100%;object-fit:cover}
   .brand .name{font-weight:650;font-size:15px;letter-spacing:-.2px}
   .brand .sub{font-size:11px;color:var(--muted);margin-top:1px}
   .nav{display:flex;flex-direction:column;gap:2px;margin-top:4px}
   .nav-item{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;font-size:13.5px;font-weight:530;color:var(--ink-soft);cursor:pointer;border:none;background:none;text-align:left;width:100%;transition:.12s}
   .nav-item svg{width:17px;height:17px;flex-shrink:0;stroke-width:1.8}
   .nav-item:hover{background:var(--line-soft)}
-  .nav-item.active{background:var(--ink);color:#fff}
+  .nav-item.active{background:var(--brand);color:var(--on-brand)}
   .nav-item.soon{color:var(--muted);cursor:default}
   .nav-item.soon:hover{background:none}
   .nav-item .tag{margin-left:auto;font-size:9.5px;font-weight:600;letter-spacing:.4px;color:var(--muted);border:1px solid var(--line);padding:2px 6px;border-radius:20px;text-transform:uppercase}
@@ -45,15 +47,15 @@
   .topbar .spacer{flex:1}
   .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px}
   .seg button{border:none;background:none;font-size:12.5px;font-weight:560;color:var(--ink-soft);padding:7px 15px;border-radius:8px;cursor:pointer;transition:.12s}
-  .seg button.on{background:var(--ink);color:#fff}
+  .seg button.on{background:var(--brand);color:var(--on-brand)}
   .nav-btns{display:flex;align-items:center;gap:6px}
   .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--ink-soft);transition:.12s}
   .icon-btn:hover{background:var(--line-soft)}
   .icon-btn svg{width:16px;height:16px;stroke-width:2}
   .btn{display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;font-size:13px;font-weight:570;padding:9px 15px;border-radius:10px;transition:.12s}
   .btn svg{width:15px;height:15px;stroke-width:2}
-  .btn-primary{background:var(--ink);color:#fff}
-  .btn-primary:hover{background:#000}
+  .btn-primary{background:var(--brand);color:var(--on-brand)}
+  .btn-primary:hover{background:color-mix(in srgb,var(--brand) 85%,#000)}
   .btn-ghost{background:var(--card);color:var(--ink-soft);border:1px solid var(--line)}
   .btn-ghost:hover{background:var(--line-soft)}
   .btn-today{background:var(--card);border:1px solid var(--line);color:var(--ink-soft);font-size:12.5px;font-weight:560;padding:8px 14px;border-radius:10px;cursor:pointer}
@@ -69,16 +71,16 @@
   .tile.out{background:var(--tile-out)}
   .tile.out .day-num{color:var(--faint)}
   .tile.out:hover{background:var(--line-soft)}
-  .tile.today{border-color:var(--ink);background:var(--card)}
+  .tile.today{border-color:var(--brand-line);background:var(--card)}
   .tile.drop{border-color:var(--ink);background:var(--accent-soft)}
   .day-head{display:flex;align-items:center;justify-content:space-between}
   .day-num{font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1}
-  .tile.today .day-num{color:var(--ink)}
-  .day-dot{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:0}
+  .tile.today .day-num{color:var(--brand-line)}
+  .day-dot{width:5px;height:5px;border-radius:50%;background:var(--brand-line);opacity:0}
   .tile.today .day-dot{opacity:1}
   .day-add{opacity:0;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;color:var(--muted);transition:.12s;font-size:15px;line-height:1}
   .tile:hover .day-add{opacity:1}
-  .day-add:hover{background:var(--ink);color:#fff}
+  .day-add:hover{background:var(--brand);color:var(--on-brand)}
   .lessons{display:flex;flex-direction:column;gap:5px;overflow:hidden}
   .chip{position:relative;display:flex;flex-direction:column;gap:1px;background:var(--card);border-radius:9px;padding:6px 9px;border-left:3px solid var(--ink);cursor:grab;box-shadow:0 1px 2px rgba(23,22,31,.05);transition:box-shadow .12s}
   .chip:hover{box-shadow:0 2px 8px rgba(23,22,31,.1)}
@@ -226,7 +228,7 @@
   .pr-nav svg{width:18px;height:18px;stroke-width:2}
   .pr-close{height:40px;background:#fff;border:1px solid var(--line);cursor:pointer;color:var(--ink-soft);font-size:13px;font-weight:560;display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:20px}
   .pr-close:hover{background:var(--line-soft);color:var(--ink)}
-  .pr-progress{position:absolute;top:0;left:0;height:3px;background:var(--ink);transition:width .25s}
+  .pr-progress{position:absolute;top:0;left:0;height:3px;background:var(--brand-line);transition:width .25s}
 
   .pill{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12.5px;padding:10px 16px;border-radius:30px;box-shadow:var(--shadow);z-index:80;opacity:0;transition:opacity .3s;pointer-events:none}
   .pill.show{opacity:.96}
@@ -253,8 +255,12 @@
   /* ===================== SCHOOL SIGN-IN (accounts.js) ===================== */
   .gate{position:fixed;inset:0;z-index:200;background:var(--paper);display:grid;place-items:center;padding:20px;overflow:auto}
   .gate-card{width:100%;max-width:380px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:28px 26px}
-  .gate-school{display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px;margin-bottom:24px}
-  .gate-school .mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;color:#fff}
+  .school-badge{display:flex;align-items:center;gap:12px;font-weight:650;font-size:15px}
+  .gate-card .school-badge{margin-bottom:24px}
+  .gate-card .mark{width:44px;height:44px;border-radius:12px;font-size:20px}
+  .topbar .school-badge{display:none}
+  .slide .school-badge{margin-bottom:5vh;font-size:clamp(16px,1.7vw,22px);color:var(--ink-soft)}
+  .slide .mark{width:clamp(40px,4.4vw,56px);height:clamp(40px,4.4vw,56px);border-radius:14px;font-size:22px}
   .gate-card h1{font-size:22px;font-weight:650;letter-spacing:-.4px;margin-bottom:8px}
   .gate-card p{font-size:14px;line-height:1.5;color:var(--ink-soft)}
   .gate-card h1+.field,.gate-card p+.field{margin-top:18px}
@@ -320,8 +326,8 @@
     .tile .lessons,.tile .day-add,.tile .day-dot{display:none}
     .dots{display:flex;gap:3px;height:6px}
     .dots i{width:6px;height:6px;border-radius:50%}
-    .tile.sel,.tile.sel:hover{background:var(--ink);border-color:var(--ink)}
-    .tile.sel .day-num{color:#fff}
+    .tile.sel,.tile.sel:hover{background:var(--brand);border-color:var(--brand)}
+    .tile.sel .day-num{color:var(--on-brand)}
 
     .day-list{display:block;margin-top:22px}
     .dl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -348,6 +354,9 @@
 
     .topbar{padding:18px 16px 14px}
     .topbar .title-wrap h1{font-size:24px;line-height:1.1}
+    .topbar .school-badge{display:flex;flex:0 0 100%;gap:8px;font-size:13px;color:var(--ink-soft)}
+    .topbar .school-badge span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .topbar .mark{width:24px;height:24px;border-radius:7px;font-size:12px}
     #calPage .topbar{gap:12px 8px}
     #calPage .title-wrap{flex:1 1 0;min-width:0}
     #calPage .nav-btns{margin:0}
@@ -957,7 +966,7 @@ function buildSlides(l){
 function renderSlide(){
   const s=prSlides[prIdx];
   if(s.kind==='title')
-    prStage.innerHTML=`<div class="slide title"><div><h1>${escapeHtml(s.title)}</h1><div class="s-sub">${escapeHtml(s.sub)}</div></div></div>`;
+    prStage.innerHTML=`<div class="slide title"><div>${window.Accounts?Accounts.badge():''}<h1>${escapeHtml(s.title)}</h1><div class="s-sub">${escapeHtml(s.sub)}</div></div></div>`;
   else if(s.kind==='image')
     prStage.innerHTML=`<div class="slide image"><div class="slide-inner">${s.heading?`<div class="pr-kicker">${escapeHtml(s.heading)}</div>`:''}${s.src?`<img class="pr-img" src="${s.src}">`:'<p style="color:#908e99">This picture needs an internet connection.</p>'}${s.caption?`<div class="pr-cap">${escapeHtml(s.caption)}</div>`:''}</div></div>`;
   else

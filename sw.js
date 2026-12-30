@@ -29,6 +29,10 @@ self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(downlo
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url), page = url.origin + url.pathname;
+  if (e.request.method === 'GET' && page.startsWith(at('logos/'))) {   // accounts.js keeps the school's logo in this cache
+    e.respondWith((async () => (await (await caches.open('logos')).match(page)) || fetch(e.request))());
+    return;
+  }
   if (e.request.method !== 'GET' || !FILES.some((file) => at(file) === page)) return;   // sign-in and lessons go straight to the school
   if (e.request.mode === 'navigate') {
     const update = download().catch(() => { /* no connection: the copy will do */ });

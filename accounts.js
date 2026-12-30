@@ -1,7 +1,7 @@
 /* Sign-in, invitations and people for one school. See docs/schools.md.
    These screens are for convenience only: the school's database enforces who may do what. */
 window.Accounts = (() => {
-  let db, tokenKey, schoolId, schoolName = 'Class Planner', me = null, gate;
+  let db, tokenKey, schoolId, schoolName = 'Class Planner', logo = '', me = null, gate;
 
   const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -28,6 +28,37 @@ window.Accounts = (() => {
       || (Object.hasOwn(all, asked || '') ? asked : null);
     return id && { id, ...all[id] };
   }
+  /* ---------- the school's look ---------- */
+  const mark = () => `<span class="mark">${logo ? `<img src="${esc(logo)}" alt="">` : esc(schoolName[0].toUpperCase())}</span>`;
+  const badge = () => (schoolId ? `<div class="school-badge">${mark()}<span>${esc(schoolName)}</span></div>` : '');
+  function useLook(school) {
+    const [, colour] = /^(#[0-9a-f]{6})$/i.exec(school.colour || '') || [];
+    if (colour) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      const onWhite = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);   // contrast, as in the WCAG rules
+      const set = (name, value) => document.documentElement.style.setProperty(name, value);
+      set('--brand', colour);
+      if (onWhite < 4.5) set('--on-brand', 'var(--ink)');      // a light colour needs dark text on it...
+      if (onWhite >= 3) set('--brand-line', colour);           // ...and is too faint for thin lines on white
+    }
+    if (!school.logo) return;
+    logo = new URL(school.logo, location.origin + location.pathname).href;
+    // kept for opening without a connection, and looked up again each time in case it changed
+    if (window.caches) caches.open('logos').then((c) => c.add(new Request(logo, { cache: 'no-cache' }))).catch(() => {});
+    for (const rel of ['icon', 'apple-touch-icon']) document.head.append(Object.assign(document.createElement('link'), { rel, href: logo }));
+  }
+  // The name, once known. It also names the app when someone adds it to their home screen.
+  function useName(name) {
+    schoolName = name || schoolName; document.title = schoolName;
+    const manifest = {
+      id: homeUrl(), start_url: homeUrl(), scope: location.origin + location.pathname, name: schoolName, short_name: schoolName,
+      display: 'standalone', background_color: '#f6f6f8', theme_color: '#f6f6f8', icons: logo ? [{ src: logo, sizes: '512x512', type: 'image/png' }] : [],
+    };
+    document.head.querySelectorAll('[data-school]').forEach((e) => e.remove());
+    document.head.append(el(`<link data-school rel="manifest" href="data:application/manifest+json,${encodeURIComponent(JSON.stringify(manifest))}">`),
+      el(`<meta data-school name="apple-mobile-web-app-title" content="${esc(schoolName)}">`));
+  }
+
   const homeUrl = () => {
     const byHost = (window.SCHOOLS[schoolId].hosts || []).includes(location.hostname);
     return location.origin + location.pathname + (byHost ? '' : `?school=${encodeURIComponent(schoolId)}`);
@@ -39,7 +70,7 @@ window.Accounts = (() => {
   /* ---------- full-page screens shown before the planner ---------- */
   function screen({ title, text = '', fields = '', button, onSubmit, link, onLink }) {
     gate.innerHTML = `<form class="gate-card" novalidate>
-      <div class="gate-school"><span class="mark">${esc(schoolName[0].toUpperCase())}</span>${esc(schoolName)}</div>
+      ${badge()}
       <h1>${esc(title)}</h1>${text ? `<p>${esc(text)}</p>` : ''}${fields}
       <div class="form-error" role="alert"></div>
       ${button ? `<button class="btn btn-primary" type="submit">${esc(button)}</button>` : ''}
@@ -196,8 +227,7 @@ window.Accounts = (() => {
 
   /* ---------- start ---------- */
   async function enter(token, recovering) {
-    schoolName = must(await db.from('school').select('name').maybeSingle())?.name || schoolName;
-    document.title = schoolName;
+    useName(must(await db.from('school').select('name').maybeSingle())?.name);
     if (token) { await db.auth.signOut({ scope: 'local' }); await acceptInvitation(token); }
     for (;;) {
       const { session } = must(await db.auth.getSession());
@@ -232,6 +262,7 @@ window.Accounts = (() => {
       if (!session) { forget(); location.replace(homeUrl()); return; }
       const data = must(await db.from('members').select('id,email,full_name,role,active').eq('id', session.user.id).maybeSingle());
       if (!data?.active) { forget(); location.reload(); return; }
+      schoolName = must(await db.from('school').select('name').maybeSingle())?.name || schoolName;   // shown at the next start
       me = data; remember();
       removeEventListener('online', verify); document.removeEventListener('visibilitychange', verify);
     } catch (e) { console.warn('Account not checked yet:', e.message); }   // tries again when the connection returns
@@ -241,6 +272,7 @@ window.Accounts = (() => {
     const school = pickSchool();
     if (!school) return;
     schoolId = school.id; tokenKey = `school-${schoolId}`;
+    useLook(school);
     gate = document.body.appendChild(el('<div class="gate"></div>'));
     // read the link's secret, then take it out of the address bar and history
     const hash = new URLSearchParams(location.hash.slice(1));
@@ -252,7 +284,7 @@ window.Accounts = (() => {
         db ||= window.supabase.createClient(school.url, school.key, { auth: { storageKey: tokenKey, flowType: 'implicit' } });
         const known = !token && !recovering && remembered();
         if (known) {
-          ({ me, schoolName } = known); document.title = schoolName;
+          me = known.me; useName(known.schoolName);
           addEventListener('online', verify); document.addEventListener('visibilitychange', verify); setTimeout(verify);
         } else await enter(token, recovering);
         break;
@@ -261,7 +293,8 @@ window.Accounts = (() => {
         await new Promise((done) => screen({ title: 'Couldn\'t open the planner', text: explain(e), link: 'Try again', onLink: done }));
       }
     }
-    document.querySelector('.brand .mark').textContent = schoolName[0].toUpperCase();
+    document.querySelector('.brand .mark').replaceWith(el(mark()));
+    document.querySelector('#calPage .topbar').prepend(el(badge()));   // phones have no sidebar
     document.querySelector('.brand .name').textContent = schoolName;
     document.querySelector('.brand .sub').textContent = me.full_name || me.email;
     const nav = el('<button class="nav-item" id="navAccount"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Account</button>');
@@ -307,5 +340,5 @@ window.Accounts = (() => {
     }));
     try { localStorage.setItem(asked, '1'); } catch { /* full: it asks again next time */ }
   }
-  return { start, storageKey, openLessons };
+  return { start, storageKey, openLessons, badge };
 })();
