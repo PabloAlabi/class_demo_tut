@@ -121,6 +121,7 @@ window.Accounts = (() => {
           <button class="btn btn-ghost" type="submit">Create invitation link</button><div class="form-error" role="alert"></div>
           <div class="invite-link" hidden></div></form>
         <h3>People</h3><div class="people"></div><div class="form-error people-error" role="alert"></div>` : ''}</div>
+      <div class="form-error out-error" role="alert"></div>
       <div class="modal-foot"><button class="btn btn-ghost" data-do="out">Sign out</button><span class="spacer"></span><button class="btn btn-primary" data-do="close">Done</button></div>
     </div></div>`);
     const onKey = (e) => { if (e.key === 'Escape') close(); };
@@ -128,7 +129,18 @@ window.Accounts = (() => {
     document.addEventListener('keydown', onKey);
     box.onclick = (e) => { if (e.target === box) close(); };
     box.querySelector('[data-do=close]').onclick = close;
-    box.querySelector('[data-do=out]').onclick = async () => { await db.auth.signOut({ scope: 'local' }); location.replace(homeUrl()); };
+    let warned = false;
+    box.querySelector('[data-do=out]').onclick = async ({ currentTarget: button }) => {
+      button.disabled = true;
+      // phones get shared, so signing out clears this person's lessons from the device, but only once they are all online
+      if (await Lessons.finish()) { store.save = () => true; localStorage.removeItem(lessonsKey); }
+      else if (!warned) {
+        warned = true; button.disabled = false; button.textContent = 'Sign out anyway';
+        box.querySelector('.out-error').textContent = `${Lessons.waiting() === 1 ? '1 change hasn\'t' : `${Lessons.waiting()} changes haven't`} been sent yet. Connect to the internet first, or sign out anyway: they stay on this device and are sent when you next sign in here.`;
+        return;
+      }
+      await db.auth.signOut({ scope: 'local' }); location.replace(homeUrl());
+    };
     document.body.append(box);
     if (me.role === 'admin') adminTools(box);
   }
@@ -219,7 +231,6 @@ window.Accounts = (() => {
         await new Promise((done) => screen({ title: 'Couldn\'t open the planner', text: explain(e), link: 'Try again', onLink: done }));
       }
     }
-    gate.remove();
     document.querySelector('.brand .mark').textContent = schoolName[0].toUpperCase();
     document.querySelector('.brand .name').textContent = schoolName;
     document.querySelector('.brand .sub').textContent = me.full_name || me.email;
@@ -231,5 +242,39 @@ window.Accounts = (() => {
   }
 
   // each person's lessons stay apart, even on a shared phone
-  return { start, storageKey: (base) => (me ? `${base}:${schoolId}:${me.id}` : base) };
+  let plainKey, lessonsKey;
+  const storageKey = (base) => { plainKey = base; return (lessonsKey = me ? `${base}:${schoolId}:${me.id}` : base); };
+
+  /* ---------- lessons, once the planner has loaded this device's copy ---------- */
+  function showWaiting({ waiting, failed }) {
+    const nav = document.getElementById('navAccount');
+    nav.querySelector('.tag')?.remove();
+    if (waiting && (failed || !navigator.onLine)) nav.append(el('<span class="tag" title="Changes are kept on this device until they can be sent">Waiting</span>'));
+    if (!saveTimer) showSaved();   // not while the editor is still taking in typing
+  }
+  async function openLessons() {
+    if (!me) return;
+    const start = () => Lessons.start(db, showWaiting);
+    if (store.db.sync?.since) { gate.remove(); start().then(() => refreshViews()); return; }
+    screen({ title: 'Opening your lessons…' });
+    await start();
+    await offerOldLessons();
+    gate.remove();
+  }
+  // Lessons made in this browser without signing in. Asked once per person: on a shared phone they may be someone else's.
+  async function offerOldLessons() {
+    const asked = `${lessonsKey}:asked`;
+    let old; try { old = JSON.parse(localStorage.getItem(plainKey)); } catch { /* nothing usable */ }
+    const mine = (old?.lessons || []).filter((l) => !store.lesson(l.id));
+    if (!mine.length || localStorage.getItem(asked)) return;
+    const count = mine.length === 1 ? '1 lesson' : `${mine.length} lessons`;
+    await new Promise((done) => screen({
+      title: `Add ${count} from this browser?`, text: 'Made here without signing in. Add only if this is your own work.',
+      button: 'Add to my account',
+      onSubmit: async () => { Lessons.add(mine.map((lesson) => ({ lesson, topics: (lesson.topicIds || []).map((id) => (old.topics || []).find((t) => t.id === id)?.title) }))); done(); },
+      link: 'No, leave them', onLink: done,
+    }));
+    try { localStorage.setItem(asked, '1'); } catch { /* full: it asks again next time */ }
+  }
+  return { start, storageKey, openLessons };
 })();

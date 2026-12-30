@@ -10,7 +10,13 @@ Each school has its own Supabase database, with its own accounts. One copy of th
 
 People join only by invitation. An admin makes a link under **Account** and sends it, for example on WhatsApp. It works once, for that email address, for 14 days.
 
-Lessons are still saved in the browser. They are kept apart per person, but signing out does not delete them from the device yet.
+Each person's lessons are saved online and follow them to any device. Nobody else can open them, not even an admin; the rules are in `supabase/migrations`.
+
+- The device keeps a copy. Without a connection, changes wait there (**Waiting** beside Account) and are sent later. Opening the app or signing in still needs a connection.
+- If two devices change one lesson, the newer edit is used and the other is kept as "(other version)".
+- Signing out clears the lessons from the device once they are all online.
+
+Apply database changes to every school **before** merging the app code that needs them.
 
 ## Add a school
 

@@ -257,6 +257,8 @@
   .gate-card h1{font-size:22px;font-weight:650;letter-spacing:-.4px;margin-bottom:8px}
   .gate-card p{font-size:14px;line-height:1.5;color:var(--ink-soft)}
   .gate-card h1+.field,.gate-card p+.field{margin-top:18px}
+  .gate-card p+.form-error{margin-bottom:18px}
+  .modal .out-error:not(:empty){margin:10px 22px}
   .gate-card .btn{width:100%;justify-content:center;min-height:44px}
   .gate-link{display:block;margin:14px auto 0;padding:8px;border:none;background:none;font:inherit;font-size:13.5px;color:var(--ink-soft);text-decoration:underline;cursor:pointer}
   .form-error{color:var(--danger);font-size:13px;line-height:1.45}
@@ -522,6 +524,7 @@
 <div class="pill" id="pill"></div>
 
 <script src="schools.js"></script>
+<script src="lessons.js"></script>
 <script src="accounts.js"></script>
 <script>
 /* =========================================================================
@@ -550,12 +553,14 @@ const store={
     DEFAULT_SUBJECTS.forEach(ds=>{const s=this.db.subjects.find(x=>x.id===ds.id);
       if(!s)this.db.subjects.push(structuredClone(ds));else{if(!s.icon)s.icon=ds.icon;if(!s.color)s.color=ds.color;}});
     if(!this.db.topics)this.db.topics=[];return this.db;},
-  save(){try{localStorage.setItem(KEY,JSON.stringify(this.db));return true;}catch(e){flash('⚠ Storage full — fewer/smaller images');return false;}},
+  sync:null,   // set by lessons.js when lessons are also saved online
+  save(){try{localStorage.setItem(KEY,JSON.stringify(this.db));return true;}catch(e){if(this.sync&&this.sync.saveSmall(KEY))return true;flash('⚠ Storage full — fewer/smaller images');return false;}},
   subjects(){return this.db.subjects;},subject(id){return this.db.subjects.find(s=>s.id===id);},
   lessons(){return this.db.lessons;},lesson(id){return this.db.lessons.find(l=>l.id===id);},
-  addLesson(l){this.db.lessons.push(l);this.save();},
-  updateLesson(id,patch){const l=this.lesson(id);if(l){Object.assign(l,patch);return this.save();}},
-  removeLesson(id){this.db.lessons=this.db.lessons.filter(l=>l.id!==id);this.save();},
+  addLesson(l){this.db.lessons.push(l);if(this.sync)this.sync.changed(l.id);this.save();},
+  updateLesson(id,patch){const l=this.lesson(id);if(l){const before=JSON.stringify(l);Object.assign(l,patch);
+    if(this.sync&&JSON.stringify(l)!==before)this.sync.changed(id);return this.save();}},
+  removeLesson(id){const l=this.lesson(id);this.db.lessons=this.db.lessons.filter(l=>l.id!==id);if(l&&this.sync)this.sync.removed(l);this.save();},
   topics(){return this.db.topics;},topic(id){return this.db.topics.find(t=>t.id===id);},
   ensureTopic(title){title=(title||'').trim();if(!title)return null;
     let t=this.db.topics.find(t=>t.title.toLowerCase()===title.toLowerCase());
@@ -759,15 +764,16 @@ function openEditor(lessonId){
   $('edSub').textContent=`${fmtLong(new Date(l.start))} · ${fmtTime(new Date(l.start))}–${fmtTime(new Date(l.end))}`;
   edTitle.value=l.title;
   edBody.innerHTML=l.doc||'';
-  edStatus.textContent='Saved';
+  showSaved();
   editor.classList.add('open');fitTitle();
   if(!compact.matches)setTimeout(()=>edBody.focus(),60);
 }
+function showSaved(){edStatus.textContent=store.sync?store.sync.label():'Saved';}
 function closeEditor(){flushSave();editor.classList.remove('open');curLessonId=null;refreshViews();}
 function markDirty(){edStatus.textContent='Saving…';clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,500);}
-function flushSave(){if(!curLessonId)return;clearTimeout(saveTimer);
+function flushSave(){if(!curLessonId)return;clearTimeout(saveTimer);saveTimer=null;
   store.updateLesson(curLessonId,{title:edTitle.value.trim()||'Untitled lesson',doc:edBody.innerHTML});
-  edStatus.textContent='Saved';}
+  showSaved();}
 
 // The title wraps onto extra lines instead of being cut off; Enter moves on to the notes
 function fitTitle(){edTitle.style.height='auto';edTitle.style.height=edTitle.scrollHeight+'px';}
@@ -1317,7 +1323,7 @@ function refreshViews(){render();if(state.page==='subjects'){curSubject?renderSu
    EXPORT / NAV / BOOT
    ========================================================================= */
 async function exportJSON(){
-  const data=JSON.stringify(store.db,null,2);
+  const data=JSON.stringify({...store.db,sync:undefined},null,2);
   const downloads=await(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null));
   if(downloads){try{await downloads.save({filename:'class-planner-export.json',data});flash('Exported JSON');}catch(e){flash('Export cancelled');}}
   else{const b=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='class-planner-export.json';a.click();URL.revokeObjectURL(a.href);flash('Exported JSON');}
@@ -1332,7 +1338,7 @@ function step(dir){
   render();
 }
 function boot(){
-  store.load();render();
+  render();
   $('navCal').onclick=()=>setPage('calendar');
   $('navSubj').onclick=()=>setPage('subjects');
   $('subjBack').onclick=renderSubjectsGallery;
@@ -1343,10 +1349,15 @@ function boot(){
   $('addBtn').onclick=()=>{const s=new Date();s.setMinutes(0,0,0);s.setHours(Math.max(8,Math.min(16,s.getHours())));if(compact.matches)s.setFullYear(state.day.getFullYear(),state.day.getMonth(),state.day.getDate());openLessonModal({mode:'create',date:s});};
   $('exportBtn').onclick=exportJSON;
   compact.addEventListener('change',refreshViews);
-  if(!store.lessons().length)setTimeout(()=>flash(compact.matches?'Tap a day to add your first lesson':'Click any day to add your first lesson'),600);
+  setTimeout(()=>{if(!store.lessons().length)flash(compact.matches?'Tap a day to add your first lesson':'Click any day to add your first lesson');},600);
 }
 // At a school's web address, sign in first. Without accounts.js the planner works on its own, as before.
-(window.Accounts?Accounts.start():Promise.resolve()).then(()=>{if(window.Accounts)KEY=Accounts.storageKey(KEY);boot();});
+(async()=>{
+  if(window.Accounts){await Accounts.start();KEY=Accounts.storageKey(KEY);}
+  store.load();
+  if(window.Accounts)await Accounts.openLessons();
+  boot();
+})();
 </script>
 </body>
 </html>
