@@ -1,0 +1,9 @@
+{
+  // Cloudflare serves the app as plain files. There is no server code.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "class-demo-tut",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." },
+  // Cloudflare needs this section, even empty, to build a preview of each pull request.
+  "previews": {}
+}
