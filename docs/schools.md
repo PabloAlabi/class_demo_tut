@@ -12,7 +12,7 @@ People join only by invitation. An admin makes a link under **Account** and send
 
 Each person's lessons are saved online and follow them to any device. Nobody else can open them, not even an admin; the rules are in `supabase/migrations`.
 
-- The device keeps a copy. Without a connection, changes wait there (**Waiting** beside Account) and are sent later. Opening the app or signing in still needs a connection.
+- The device keeps a copy. Without a connection, changes wait there (**Waiting** beside Account) and are sent later. The app also opens without a connection for whoever is signed in on that device (`sw.js` keeps a copy of it). Signing in needs a connection.
 - If two devices change one lesson, the newer edit is used and the other is kept as "(other version)".
 - Signing out clears the lessons from the device once they are all online.
 

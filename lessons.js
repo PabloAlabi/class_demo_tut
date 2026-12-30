@@ -105,6 +105,7 @@ window.Lessons = (() => {
     busy = (async () => {
       let error = null, changed = false;
       try {
+        if (!navigator.onLine) throw new Error('offline');
         for (const id of Object.keys(sync().pending)) {
           try { await send(id); } catch (e) { error = e; if (!e.code) break; }   // no code: no connection, so stop trying the rest
         }

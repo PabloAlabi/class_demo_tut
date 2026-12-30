@@ -1,7 +1,8 @@
-# Only the app itself goes online. A new file the app needs must be added here.
+# Only the app itself goes online. A new file the app needs must be added here, and to FILES in sw.js.
 /*
 !/index.html
 !/accounts.js
 !/lessons.js
+!/sw.js
 !/schools.js
 !/vendor
