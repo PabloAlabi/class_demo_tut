@@ -31,7 +31,7 @@ Lessons are still saved in the browser. They are kept apart per person, but sign
 
 ## Put the app online
 
-Cloudflare serves the app from this repository (`wrangler.jsonc`). Connect it once under **Workers & Pages > Create > Import a repository**; after that, every change merged to `main` goes online by itself. Only the files allowed in `.assetsignore` are published.
+Cloudflare serves the app from this repository (`wrangler.jsonc`). The Cloudflare project is `class-demo-tut`, and the name in `wrangler.jsonc` must match it. Every change merged to `main` goes online by itself. Only the files allowed in `.assetsignore` are published.
 
 `greenfield` and `harbour` in `schools.js` are made-up schools for testing. Open them with `?school=greenfield` or `?school=harbour`.
 
